@@ -5,6 +5,9 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 import java.util.Locale;
 
@@ -48,6 +51,27 @@ public final class WidgetUpdater {
         for (int id : ids) {
             RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_1x1);
             rv.setInt(R.id.widget_card, "setBackgroundResource", bg);
+
+            if (Build.VERSION.SDK_INT >= 31) {
+                Bundle opts = mgr.getAppWidgetOptions(id);
+                int minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                int minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+                if (minW > 0 && minH > 0) {
+                    int side = Math.max(44, Math.min(Math.min(minW, minH) - 2, 68));
+                    rv.setViewLayoutWidth(R.id.widget_card, side, TypedValue.COMPLEX_UNIT_DIP);
+                    rv.setViewLayoutHeight(R.id.widget_card, side, TypedValue.COMPLEX_UNIT_DIP);
+                    if (side <= 60) {
+                        rv.setTextViewTextSize(R.id.tv_days, TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                        rv.setTextViewTextSize(R.id.tv_mem_label, TypedValue.COMPLEX_UNIT_SP, 7.0f);
+                        rv.setTextViewTextSize(R.id.tv_mem, TypedValue.COMPLEX_UNIT_SP, 8.0f);
+                    } else {
+                        rv.setTextViewTextSize(R.id.tv_days, TypedValue.COMPLEX_UNIT_SP, 16.0f);
+                        rv.setTextViewTextSize(R.id.tv_mem_label, TypedValue.COMPLEX_UNIT_SP, 8.5f);
+                        rv.setTextViewTextSize(R.id.tv_mem, TypedValue.COMPLEX_UNIT_SP, 9.5f);
+                    }
+                }
+            }
+
             rv.setTextViewText(R.id.tv_days, m.uptimeDays + "天");
             rv.setTextColor(R.id.tv_days, color);
             rv.setTextViewText(R.id.tv_mem, m.formatCompactMem());
