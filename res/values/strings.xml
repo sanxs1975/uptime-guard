@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">开机守卫</string>
+    <string name="widget_1x1_name">开机守卫 (1×1 图标)</string>
+    <string name="widget_2x1_name">开机守卫 (2×1 卡片)</string>
+</resources>
