@@ -27,13 +27,17 @@ public final class Prefs {
     }
 
     public static Prefs load(Context context) {
-        SharedPreferences sp = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
-        return new Prefs(
-                sp.getInt(KEY_WARN_DAYS, 14),
-                sp.getInt(KEY_DANGER_DAYS, 21),
-                sp.getFloat(KEY_WARN_PCT, 5.0f),
-                sp.getFloat(KEY_DANGER_PCT, 5.5f)
-        );
+        try {
+            SharedPreferences sp = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+            return new Prefs(
+                    sp.getInt(KEY_WARN_DAYS, 14),
+                    sp.getInt(KEY_DANGER_DAYS, 21),
+                    sp.getFloat(KEY_WARN_PCT, 5.0f),
+                    sp.getFloat(KEY_DANGER_PCT, 5.5f)
+            );
+        } catch (IllegalStateException e) {
+            return new Prefs(14, 21, 5.0f, 5.5f);
+        }
     }
 
     public static void save(Context context, int warnDays, int dangerDays, float warnPct, float dangerPct) {

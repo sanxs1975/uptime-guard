@@ -67,6 +67,12 @@ public class MainActivity extends Activity implements View.OnClickListener {
         refreshUiAndWidgets();
     }
 
+    @Override
+    protected void onStop() {
+        super.onStop();
+        WidgetUpdater.updateAll(this);
+    }
+
     private void loadPrefsIntoInputs() {
         Prefs p = Prefs.load(this);
         etWarnDays.setText(String.valueOf(p.warnDays));
@@ -129,5 +135,6 @@ public class MainActivity extends Activity implements View.OnClickListener {
                 m.swapUsedGb, m.swapTotalGb));
 
         WidgetUpdater.updateAll(this);
+        WidgetScheduler.syncSchedule(this);
     }
 }
