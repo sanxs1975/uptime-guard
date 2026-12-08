@@ -17,8 +17,13 @@
 
         <TextView
             android:id="@+id/tv_days"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:autoSizeMaxTextSize="16sp"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="0天"
@@ -28,9 +33,14 @@
 
         <TextView
             android:id="@+id/tv_mem_label"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:autoSizeMaxTextSize="8sp"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="不可回收内存"
@@ -39,9 +49,14 @@
 
         <TextView
             android:id="@+id/tv_mem"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
+            android:autoSizeMaxTextSize="10sp"
+            android:autoSizeMinTextSize="7sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="0M 0.0%"

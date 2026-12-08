@@ -16,9 +16,9 @@ import java.util.Locale;
  */
 public final class WidgetUpdater {
 
-    private static final int COLOR_OK = 0xFF4ADE80;
-    private static final int COLOR_WARN = 0xFFFACC15;
-    private static final int COLOR_DANGER = 0xFFF87171;
+    public static final int COLOR_OK = 0xFF4ADE80;
+    public static final int COLOR_WARN = 0xFFFACC15;
+    public static final int COLOR_DANGER = 0xFFF87171;
     private static final int COLOR_SUB_NORMAL = 0xFFCBD5E1;
     private static final int COLOR_SUB_DANGER = 0xFFFCA5A5;
 
@@ -60,15 +60,6 @@ public final class WidgetUpdater {
                     int side = Math.max(44, Math.min(Math.min(minW, minH) - 2, 68));
                     rv.setViewLayoutWidth(R.id.widget_card, side, TypedValue.COMPLEX_UNIT_DIP);
                     rv.setViewLayoutHeight(R.id.widget_card, side, TypedValue.COMPLEX_UNIT_DIP);
-                    if (side <= 60) {
-                        rv.setTextViewTextSize(R.id.tv_days, TypedValue.COMPLEX_UNIT_SP, 13.5f);
-                        rv.setTextViewTextSize(R.id.tv_mem_label, TypedValue.COMPLEX_UNIT_SP, 7.0f);
-                        rv.setTextViewTextSize(R.id.tv_mem, TypedValue.COMPLEX_UNIT_SP, 8.0f);
-                    } else {
-                        rv.setTextViewTextSize(R.id.tv_days, TypedValue.COMPLEX_UNIT_SP, 16.0f);
-                        rv.setTextViewTextSize(R.id.tv_mem_label, TypedValue.COMPLEX_UNIT_SP, 8.5f);
-                        rv.setTextViewTextSize(R.id.tv_mem, TypedValue.COMPLEX_UNIT_SP, 9.5f);
-                    }
                 }
             }
 
@@ -96,14 +87,20 @@ public final class WidgetUpdater {
             rv.setTextColor(R.id.tv_title_days, color);
             rv.setTextViewText(R.id.tv_badge, badge);
             rv.setTextColor(R.id.tv_badge, color);
-            rv.setTextViewText(R.id.tv_mem_detail,
-                    String.format(Locale.US, "不可回收 %dM (%.1f%%)",
-                            Math.round(m.sunreclaimMb), m.sunreclaimPct));
+            rv.setTextViewText(R.id.tv_mem_detail, m.formatDetailMem());
             rv.setTextColor(R.id.tv_mem_detail,
                     level == SystemMetrics.LEVEL_DANGER ? COLOR_SUB_DANGER : 0xFFE2E8F0);
-            rv.setTextViewText(R.id.tv_swap_detail,
-                    String.format(Locale.US, "Swap %.1f/%.1fG · 可用 %.1fG",
-                            m.swapUsedGb, m.swapTotalGb, m.memAvailGb));
+            String subDetail;
+            if (!m.memInfoAvailable) {
+                subDetail = "请点击查看详情";
+            } else if (m.swapTotalKb == 0) {
+                subDetail = String.format(Locale.US, "可用内存 %.1f / %.1fG",
+                        m.memAvailGb, m.memTotalGb);
+            } else {
+                subDetail = String.format(Locale.US, "Swap %.1f/%.1fG · 可用 %.1fG",
+                        m.swapUsedGb, m.swapTotalGb, m.memAvailGb);
+            }
+            rv.setTextViewText(R.id.tv_swap_detail, subDetail);
             rv.setOnClickPendingIntent(R.id.widget_root, pi);
             mgr.updateAppWidget(id, rv);
         }
@@ -120,13 +117,13 @@ public final class WidgetUpdater {
         );
     }
 
-    private static int levelColor(int level) {
+    public static int levelColor(int level) {
         if (level == SystemMetrics.LEVEL_DANGER) return COLOR_DANGER;
         if (level == SystemMetrics.LEVEL_WARN) return COLOR_WARN;
         return COLOR_OK;
     }
 
-    private static int levelBg(int level) {
+    public static int levelBg(int level) {
         if (level == SystemMetrics.LEVEL_DANGER) return R.drawable.bg_widget_danger;
         if (level == SystemMetrics.LEVEL_WARN) return R.drawable.bg_widget_warn;
         return R.drawable.bg_widget_ok;

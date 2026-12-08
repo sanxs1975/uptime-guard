@@ -14,7 +14,7 @@
 为了避免“防卡顿的工具自己变成常驻后台大户”，本项目遵循以下原则：
 
 - **零后台常驻**：没有常驻 `Service`，没有悬浮窗，没有无障碍服务，不申请 Root 或 Shizuku。
-- **零侵入权限**：仅声明 `RECEIVE_BOOT_COMPLETED`（开机自刷新），纯靠系统 `AppWidgetProvider` 定时与点击刷新，刷完即退。
+- **零侵入权限**：仅声明 `RECEIVE_BOOT_COMPLETED`（支持 Direct Boot 解锁前开机自刷新），通过 `JobScheduler` + 非唤醒 `AlarmManager` 约每 30 分钟触发一次轻量刷新，刷完即退。
 - **跨品牌通用**：不依赖任何厂商私有 API，原生 Android、华为 HarmonyOS、小米 HyperOS 等均可直接安装使用，是否重启完全由用户自行决定。
 
 ---
@@ -30,7 +30,7 @@
   - 🟢 **正常**：开机 `< 14 天` 且 `SUnreclaim < 5.0%`
   - 🟡 **留意**：开机 `14 ~ 20 天` 或 `SUnreclaim 5.0% ~ 5.5%`
   - 🔴 **建议重启**：开机 `>= 21 天` 或 `SUnreclaim >= 5.5%`
-- **自定义阈值**：点击小组件打开详情页，可查看完整实时指标（`SUnreclaim`、`Slab`、`MemAvailable`、`Swap`），并随时修改黄/红灯的天数与百分比阈值，保存后立即同步桌面小组件。
+- **自定义阈值与详情展示**：点击小组件打开详情页，可查看当前版本号、上次开机时间、最后刷新时间与完整实时指标（`SUnreclaim`、`Slab`、`MemAvailable`、`Swap`），并随时修改黄/红灯的天数与百分比阈值（支持一键恢复默认），保存后立即同步桌面小组件。
 
 ---
 
@@ -74,13 +74,17 @@ uptime-guard/
 │   ├── values/
 │   └── xml/                                  # AppWidget 元数据配置
 └── src/com/sanx/uptimeguard/
-    ├── MainActivity.java                     # 实时指标详情页与阈值设置
+    ├── MainActivity.java                     # 实时指标详情页、版本展示与阈值设置
     ├── SystemMetrics.java                    # 读取 elapsedRealtime 与 /proc/meminfo
-    ├── Prefs.java                            # 阈值持久化
+    ├── Prefs.java                            # 阈值持久化与默认重置
     ├── WidgetUpdater.java                    # 1×1 与 2×1 小组件统一刷新器
+    ├── WidgetScheduler.java                  # JobScheduler + 非唤醒 AlarmManager 调度
+    ├── WidgetRefreshJobService.java          # 周期刷新 JobService（刷完即退）
+    ├── WidgetRefreshReceiver.java            # 周期刷新广播接收器
+    ├── BaseUptimeWidgetProvider.java         # 小组件 Provider 公共基类
     ├── UptimeWidget1x1Provider.java
     ├── UptimeWidget2x1Provider.java
-    └── BootReceiver.java                     # 开机后自动重置刷新小组件
+    └── BootReceiver.java                     # 开机/解锁前/时间变更自动刷新小组件
 ```
 
 ## License

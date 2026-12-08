@@ -17,7 +17,10 @@ public final class SystemMetrics {
     public final long uptimeMs;
     public final long uptimeDays;
     public final long uptimeHours;
+    public final long collectedAtMs;
+    public final long bootTimeMs;
 
+    public final boolean memInfoAvailable;
     public final long memTotalKb;
     public final long memAvailKb;
     public final long swapTotalKb;
@@ -34,6 +37,7 @@ public final class SystemMetrics {
 
     private SystemMetrics(
             long uptimeMs,
+            long collectedAtMs,
             long memTotalKb,
             long memAvailKb,
             long swapTotalKb,
@@ -41,10 +45,13 @@ public final class SystemMetrics {
             long slabKb,
             long sunreclaimKb) {
         this.uptimeMs = uptimeMs;
+        this.collectedAtMs = collectedAtMs;
+        this.bootTimeMs = collectedAtMs - uptimeMs;
         long totalHours = uptimeMs / 3600_000L;
         this.uptimeDays = totalHours / 24L;
         this.uptimeHours = totalHours % 24L;
 
+        this.memInfoAvailable = memTotalKb > 0;
         this.memTotalKb = memTotalKb;
         this.memAvailKb = memAvailKb;
         this.swapTotalKb = swapTotalKb;
@@ -63,6 +70,7 @@ public final class SystemMetrics {
 
     public static SystemMetrics collect() {
         long uptimeMs = SystemClock.elapsedRealtime();
+        long collectedAtMs = System.currentTimeMillis();
         long memTotal = 0;
         long memAvail = 0;
         long swapTotal = 0;
@@ -90,7 +98,7 @@ public final class SystemMetrics {
         } catch (Exception ignored) {
         }
 
-        return new SystemMetrics(uptimeMs, memTotal, memAvail, swapTotal, swapFree, slab, sunreclaim);
+        return new SystemMetrics(uptimeMs, collectedAtMs, memTotal, memAvail, swapTotal, swapFree, slab, sunreclaim);
     }
 
     private static long parseKb(String line) {
@@ -115,16 +123,34 @@ public final class SystemMetrics {
         }
 
         int memLevel = LEVEL_OK;
-        if (sunreclaimPct >= prefs.dangerPct) {
-            memLevel = LEVEL_DANGER;
-        } else if (sunreclaimPct >= prefs.warnPct) {
-            memLevel = LEVEL_WARN;
+        if (memInfoAvailable) {
+            if (sunreclaimPct >= prefs.dangerPct) {
+                memLevel = LEVEL_DANGER;
+            } else if (sunreclaimPct >= prefs.warnPct) {
+                memLevel = LEVEL_WARN;
+            }
         }
 
         return Math.max(dayLevel, memLevel);
     }
 
     public String formatCompactMem() {
+        if (!memInfoAvailable) {
+            return "--";
+        }
+        if (sunreclaimMb >= 1024.0) {
+            return String.format(Locale.US, "%.1fG %.1f%%", sunreclaimMb / 1024.0, sunreclaimPct);
+        }
         return String.format(Locale.US, "%dM %.1f%%", Math.round(sunreclaimMb), sunreclaimPct);
+    }
+
+    public String formatDetailMem() {
+        if (!memInfoAvailable) {
+            return "不可回收 指标不可读";
+        }
+        if (sunreclaimMb >= 1024.0) {
+            return String.format(Locale.US, "不可回收 %.2fG (%.1f%%)", sunreclaimMb / 1024.0, sunreclaimPct);
+        }
+        return String.format(Locale.US, "不可回收 %dM (%.1f%%)", Math.round(sunreclaimMb), sunreclaimPct);
     }
 }

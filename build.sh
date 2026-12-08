@@ -78,3 +78,6 @@ fi
   "$BUILD/app.aligned.apk"
 
 ls -lh "$DIST/uptime-guard.apk"
+VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$ROOT/AndroidManifest.xml" | head -n 1)"
+VERSION_CODE="$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' "$ROOT/AndroidManifest.xml" | head -n 1)"
+echo "Built uptime-guard v${VERSION_NAME} (versionCode=${VERSION_CODE})"

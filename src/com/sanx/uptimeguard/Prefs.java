@@ -14,6 +14,11 @@ public final class Prefs {
     private static final String KEY_WARN_PCT = "warn_pct";
     private static final String KEY_DANGER_PCT = "danger_pct";
 
+    public static final int DEFAULT_WARN_DAYS = 14;
+    public static final int DEFAULT_DANGER_DAYS = 21;
+    public static final float DEFAULT_WARN_PCT = 5.0f;
+    public static final float DEFAULT_DANGER_PCT = 5.5f;
+
     public final int warnDays;
     public final int dangerDays;
     public final float warnPct;
@@ -30,13 +35,13 @@ public final class Prefs {
         try {
             SharedPreferences sp = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
             return new Prefs(
-                    sp.getInt(KEY_WARN_DAYS, 14),
-                    sp.getInt(KEY_DANGER_DAYS, 21),
-                    sp.getFloat(KEY_WARN_PCT, 5.0f),
-                    sp.getFloat(KEY_DANGER_PCT, 5.5f)
+                    sp.getInt(KEY_WARN_DAYS, DEFAULT_WARN_DAYS),
+                    sp.getInt(KEY_DANGER_DAYS, DEFAULT_DANGER_DAYS),
+                    sp.getFloat(KEY_WARN_PCT, DEFAULT_WARN_PCT),
+                    sp.getFloat(KEY_DANGER_PCT, DEFAULT_DANGER_PCT)
             );
         } catch (IllegalStateException e) {
-            return new Prefs(14, 21, 5.0f, 5.5f);
+            return new Prefs(DEFAULT_WARN_DAYS, DEFAULT_DANGER_DAYS, DEFAULT_WARN_PCT, DEFAULT_DANGER_PCT);
         }
     }
 
@@ -48,5 +53,9 @@ public final class Prefs {
                 .putFloat(KEY_WARN_PCT, warnPct)
                 .putFloat(KEY_DANGER_PCT, dangerPct)
                 .apply();
+    }
+
+    public static void reset(Context context) {
+        save(context, DEFAULT_WARN_DAYS, DEFAULT_DANGER_DAYS, DEFAULT_WARN_PCT, DEFAULT_DANGER_PCT);
     }
 }
